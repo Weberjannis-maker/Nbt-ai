@@ -43,8 +43,22 @@ Dann im Browser `http://localhost:8000` öffnen.
   - Starter: 0 €
   - Creator: 9,99 €/Monat mit 500 Credits
   - Studio: 29,99 €/Monat mit 2.000 Credits
+- **Mit Muse verbinden:** Im Bereich **Konto** kann jeder Nutzer einen persönlichen Verbindungscode (`NBT-XXXX-XXXX`) erstellen, kopieren, neu erstellen oder widerrufen.
 - **Datenschutzerklärung** direkt auf der Seite, Kontakt: nobert.nasenfloete@proton.me
 - **Keine In-Game-Shops für echtes Geld.** Pakete sind nur Plattform-Credits für NBT AI.
+
+## Mit Muse verbinden
+
+Jeder NBT-AI-Nutzer kann sein Konto im Bereich **Konto → Mit Muse verbinden** mit Muse verbinden:
+
+1. Auf **„Verbindungscode erstellen“** klicken – es entsteht ein persönlicher Code wie `NBT-XXXX-XXXX` (wird pro Nutzer im `localStorage` gespeichert).
+2. Muse-Chat öffnen und sagen: **„Connecte dich mit NBT AI, mein Code ist NBT-XXXX-XXXX“**
+3. Danach sagen, was erstellt werden soll, zum Beispiel: **„Erstelle mir ein Roblox-Spiel: Der Boden ist Lava“**
+4. Muse erstellt/lädt das Projekt in das NBT-AI-Konto hoch. **Credits kosten wie immer:** Roblox-Game 5, Website 4, Foto 2, Video 6 Credits. Das Projekt erscheint danach unter **Projekte**.
+
+Der Code kann jederzeit kopiert, neu erstellt oder über **„Verbindung trennen“** widerrufen werden; ein alter Code wird dann ungültig. Ohne Code kann Muse nichts in ein Konto hochladen.
+
+> Ehrlicher Hinweis zum aktuellen Stand: Diese GitHub-Version speichert Accounts und Codes lokal im Browser (`localStorage`) und hat noch kein Server-Backend/API. Die Verbindungs-Oberfläche mit Code, Status und Anleitung ist eingebaut; damit Muse von einem anderen Gerät/Chat aus wirklich in ein fremdes Konto schreiben und Credits abbuchen kann, muss später ein Backend mit API angeschlossen werden, das den Code prüft, Credits abbucht und Projekte speichert.
 
 ## Daten
 

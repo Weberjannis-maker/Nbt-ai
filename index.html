@@ -24,7 +24,7 @@ h1{font-size:clamp(2rem,5vw,3.6rem);line-height:1.02;letter-spacing:-.045em;marg
 .tool{cursor:pointer;transition:.2s}.tool:hover{transform:translateY(-4px);border-color:#4f7cff}.icon{font-size:2.2rem}.price{font-size:2.2rem;font-weight:950}
 .doors{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}.door{aspect-ratio:1;border-radius:16px;border:1px solid var(--line);background:#1a1a32;color:white;font-weight:900;cursor:pointer}.door.open{background:linear-gradient(135deg,#065f46,#047857)}.door:disabled{opacity:.45}
 table{width:100%;border-collapse:collapse}th,td{padding:11px;border-bottom:1px solid var(--line);text-align:left}.toast{position:fixed;right:20px;bottom:20px;background:#1e293b;border:1px solid #475569;padding:14px 18px;border-radius:16px;box-shadow:0 20px 50px #000a;z-index:20}
-.hidden{display:none!important}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.mt{margin-top:22px}
+.hidden{display:none!important}.codebox{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1.25rem;font-weight:900;letter-spacing:.08em;background:#0b0b18;border:1px dashed #4f7cff;border-radius:14px;padding:16px;text-align:center;word-break:break-all}.steps li{margin:10px 0}.statusdot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--red);margin-right:8px}.statusdot.on{background:var(--green);box-shadow:0 0 14px var(--green)}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.mt{margin-top:22px}
 @media(max-width:820px){.app{grid-template-columns:1fr}.side{position:static;height:auto}.nav{grid-template-columns:repeat(5,1fr)}.nav button{padding:10px 6px;text-align:center;font-size:.82rem}.main{padding:20px}.doors{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
@@ -94,6 +94,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:11px;border-bottom:1px s
 
     <section id="view-account" class="hidden">
       <h1>Konto</h1><div class="card" id="accountCard"></div>
+      <div class="card mt" id="museCard"></div>
       <div class="card mt hidden" id="adminCard"><h2>Nutzerverwaltung</h2><p class="muted small">Nur der Owner kann Accounts löschen und Rollen ändern. Admins können Accounts maximal 10 Tage sperren.</p><div style="overflow:auto"><table><thead><tr><th>Name</th><th>Rolle</th><th>Credits</th><th>Status</th><th>Aktionen</th></tr></thead><tbody id="userRows"></tbody></table></div></div>
       <div class="card mt"><h2>Datenschutzerklärung</h2><div class="muted" id="privacyMain"></div></div>
     </section>
@@ -135,7 +136,7 @@ $('authForm').addEventListener('submit',async e=>{
  e.preventDefault();const name=$('authName').value.trim(),password=$('authPassword').value;let list=users();
  if(authMode==='register'){
    if(list.some(u=>u.name.toLowerCase()===name.toLowerCase()))return toast('Dieser Name ist schon vergeben.');
-   const user={name,passwordHash:await hash(password),role:list.length===0?'Owner':'User',credits:10,projects:[],quests:{},doors:[],bannedUntil:null,createdAt:new Date().toISOString()};
+   const user={name,passwordHash:await hash(password),role:list.length===0?'Owner':'User',credits:10,projects:[],quests:{},doors:[],bannedUntil:null,museCode:null,museConnectedAt:null,createdAt:new Date().toISOString()};
    list.push(user);setUsers(list);save('nbtai_session',name);toast('Willkommen bei NBT AI! Du hast 10 Start-Credits.');render();
  }else{
    const user=list.find(u=>u.name.toLowerCase()===name.toLowerCase());
@@ -166,6 +167,28 @@ function banUser(name){const days=Number(prompt('Wie viele Tage sperren? Maximal
 function unbanUser(name){const list=users();list.find(x=>x.name===name).bannedUntil=null;setUsers(list);render()}
 function changeRole(name,role){const list=users();list.find(x=>x.name===name).role=role;setUsers(list);render()}
 function deleteUser(name){if(!confirm('Account '+name+' wirklich löschen?'))return;setUsers(users().filter(u=>u.name!==name));render();toast('Account gelöscht.')}
+
+function makeMuseCode(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const part=()=>Array.from({length:4},()=>chars[Math.floor(Math.random()*chars.length)]).join('');return 'NBT-'+part()+'-'+part()}
+function generateMuseCode(){updateUser(u=>{u.museCode=makeMuseCode();u.museConnectedAt=new Date().toISOString()});toast('Muse-Verbindungscode erstellt!')}
+function revokeMuseCode(){if(!confirm('Muse-Verbindung wirklich trennen? Der alte Code wird ungültig.'))return;updateUser(u=>{u.museCode=null;u.museConnectedAt=null});toast('Muse-Verbindung getrennt.')}
+async function copyMuseCode(){const me=currentUser();if(!me||!me.museCode)return;const text='Connecte dich mit NBT AI, mein Code ist '+me.museCode;try{await navigator.clipboard.writeText(text);toast('Text für Muse kopiert!')}catch{prompt('Kopiere diesen Text für Muse:',text)}}
+function renderMuse(me){
+ const connected=!!me.museCode;
+ $('museCard').innerHTML=`
+  <div class="row between"><h2>🤖 Mit Muse verbinden</h2><span class="badge"><span class="statusdot ${connected?'on':''}"></span>Muse-Verbindung: ${connected?'verbunden':'nicht verbunden'}</span></div>
+  <p class="muted">Verbinde dein NBT-AI-Konto mit Muse. Dann kannst du Muse in deinem Chat sagen, was erstellt werden soll – Muse erstellt/lädt es für dich in dein NBT-AI-Konto hoch. <strong>Credits kosten wie immer:</strong> Roblox-Game 5 · Website 4 · Foto 2 · Video 6 Credits. Das fertige Projekt erscheint danach unter <strong>Projekte</strong>.</p>
+  ${connected?`<p class="small muted">Dein persönlicher Verbindungscode (nur für dein Konto, nicht weitergeben):</p><div class="codebox">${escapeHtml(me.museCode)}</div>
+  <div class="row mt"><button class="btn" onclick="copyMuseCode()">📋 Text für Muse kopieren</button><button class="btn secondary" onclick="generateMuseCode()">Neuen Code erstellen</button><button class="btn danger" onclick="revokeMuseCode()">Verbindung trennen</button></div>`
+  :`<button class="btn" onclick="generateMuseCode()">Verbindungscode erstellen</button>`}
+  <h3 class="mt">So geht's:</h3>
+  <ol class="steps muted">
+   <li>Öffne deinen <strong>Muse-Chat</strong>.</li>
+   <li>Sage: <strong>„Connecte dich mit NBT AI, mein Code ist ${connected?escapeHtml(me.museCode):'NBT-XXXX-XXXX'}“</strong></li>
+   <li>Sage danach zum Beispiel: <strong>„Erstelle mir ein Roblox-Spiel: Der Boden ist Lava“</strong></li>
+   <li>Muse erstellt/lädt es in dein NBT-AI-Konto hoch, die Credits werden wie üblich abgezogen und das Projekt erscheint unter <strong>Projekte</strong>.</li>
+  </ol>
+  <p class="small muted">Hinweis: Die Verbindung läuft über diesen persönlichen Code. Ohne Code kann Muse nichts in dein Konto hochladen. Credits gelten immer – auch wenn Muse die Erstellung für dich übernimmt. Wenn du einen neuen Code erstellst oder die Verbindung trennst, wird der alte Code ungültig.</p>`;
+}
 function render(){
  const me=currentUser();$('privacyMain').innerHTML=PRIVACY;
  if(!me){$('auth').classList.remove('hidden');$('app').classList.add('hidden');return}
@@ -181,6 +204,7 @@ function render(){
  $('doors').innerHTML=Array.from({length:24},(_,i)=>i+1).map(d=>`<button class="door ${me.doors.includes(d)?'open':''}" onclick="openDoor(${d})">${me.doors.includes(d)?'🎁':d}</button>`).join('');
  $('priceGrid').innerHTML=PRICES.map(p=>`<div class="card"><h2>${p.name}</h2><p class="price">${p.price}</p><ul class="muted">${p.features.map(f=>'<li>'+f+'</li>').join('')}</ul></div>`).join('');
  $('accountCard').innerHTML=`<p><strong>Name:</strong> ${escapeHtml(me.name)}</p><p><strong>Rolle:</strong> ${me.role}</p><p><strong>Credits:</strong> ${me.credits}</p><p><strong>Projekte:</strong> ${me.projects.length}</p><button class="btn secondary" onclick="logout()">Abmelden</button>`;
+ renderMuse(me);
  const canAdmin=me.role==='Owner'||me.role==='Admin';$('adminCard').classList.toggle('hidden',!canAdmin);
  if(canAdmin)$('userRows').innerHTML=users().map(u=>`<tr><td>${escapeHtml(u.name)}</td><td>${me.role==='Owner'?`<select onchange="changeRole('${escapeHtml(u.name)}',this.value)">${['Owner','Admin','User'].map(r=>`<option ${u.role===r?'selected':''}>${r}</option>`).join('')}</select>`:u.role}</td><td>${u.credits}</td><td>${u.bannedUntil&&new Date(u.bannedUntil)>new Date()?'Gesperrt bis '+new Date(u.bannedUntil).toLocaleDateString('de-DE'):'Aktiv'}</td><td><div class="row">${u.name!==me.name?`<button class="btn secondary" onclick="banUser('${escapeHtml(u.name)}')">Sperren</button><button class="btn secondary" onclick="unbanUser('${escapeHtml(u.name)}')">Entsperren</button>`:''}${me.role==='Owner'&&u.name!==me.name?`<button class="btn danger" onclick="deleteUser('${escapeHtml(u.name)}')">Löschen</button>`:''}</div></td></tr>`).join('');
 }

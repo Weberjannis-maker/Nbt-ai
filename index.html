@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NBT AI – KI für Roblox-Spiele, Websites, Fotos & Videos</title>
+<meta name="description" content="NBT AI erstellt Roblox-Games, Websites, Fotos und Videos mit KI.">
+<style>
+:root{--bg:#070812;--panel:#10101f;--panel2:#17172b;--line:#282844;--text:#f5f5ff;--muted:#aaaac4;--blue:#4f7cff;--violet:#8b5cf6;--cyan:#22d3ee;--green:#34d399;--red:#fb7185;--gold:#fbbf24}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#312e81 0,transparent 60%),radial-gradient(700px 500px at 0 110%,#164e63 0,transparent 55%),var(--bg);color:var(--text);min-height:100vh}
+a{color:#93c5fd}button,input,select,textarea{font:inherit}
+.btn{border:0;border-radius:14px;padding:12px 18px;background:linear-gradient(135deg,var(--blue),var(--violet));color:white;font-weight:800;cursor:pointer;box-shadow:0 10px 30px #4f7cff44}
+.btn:hover{filter:brightness(1.12)}.btn.secondary{background:#1e1e36;box-shadow:none;border:1px solid var(--line)}.btn.danger{background:#7f1d2d}.btn:disabled{opacity:.5;cursor:not-allowed}
+.input{width:100%;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:#0b0b18;color:var(--text);margin:6px 0 14px}
+.card{background:linear-gradient(180deg,#17172bcc,#10101fcc);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 20px 60px #0008}
+.muted{color:var(--muted)}.small{font-size:.9rem}.badge{display:inline-block;padding:5px 10px;border-radius:999px;background:#23234a;color:#c7d2fe;font-size:.8rem;font-weight:700}
+.logo{font-size:2rem;font-weight:950;letter-spacing:-.04em}.logo span{background:linear-gradient(90deg,var(--cyan),var(--blue),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.auth{min-height:100vh;display:grid;place-items:center;padding:24px}.authbox{width:min(440px,100%)}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:20px 0}.tabs button{padding:11px;border-radius:12px;border:1px solid var(--line);background:#121224;color:var(--muted);font-weight:800;cursor:pointer}.tabs button.active{background:#26264a;color:white}
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}.side{position:sticky;top:0;height:100vh;padding:24px 18px;border-right:1px solid var(--line);background:#0a0a18cc;backdrop-filter:blur(16px)}
+.nav{display:grid;gap:8px;margin-top:28px}.nav button{text-align:left;padding:13px 15px;border-radius:14px;border:0;background:transparent;color:var(--muted);font-weight:750;cursor:pointer}.nav button.active,.nav button:hover{background:#1d1d38;color:white}
+.main{padding:34px;max-width:1240px;width:100%;margin:auto}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+h1{font-size:clamp(2rem,5vw,3.6rem);line-height:1.02;letter-spacing:-.045em;margin:.2em 0}h2{letter-spacing:-.02em}.hero{padding:34px;overflow:hidden;position:relative}.hero:after{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:#4f7cff33;filter:blur(30px);right:-140px;top:-180px}
+.progress{height:14px;background:#23233d;border-radius:999px;overflow:hidden}.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--blue),var(--violet));border-radius:999px}
+.tool{cursor:pointer;transition:.2s}.tool:hover{transform:translateY(-4px);border-color:#4f7cff}.icon{font-size:2.2rem}.price{font-size:2.2rem;font-weight:950}
+.doors{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}.door{aspect-ratio:1;border-radius:16px;border:1px solid var(--line);background:#1a1a32;color:white;font-weight:900;cursor:pointer}.door.open{background:linear-gradient(135deg,#065f46,#047857)}.door:disabled{opacity:.45}
+table{width:100%;border-collapse:collapse}th,td{padding:11px;border-bottom:1px solid var(--line);text-align:left}.toast{position:fixed;right:20px;bottom:20px;background:#1e293b;border:1px solid #475569;padding:14px 18px;border-radius:16px;box-shadow:0 20px 50px #000a;z-index:20}
+.hidden{display:none!important}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.mt{margin-top:22px}
+@media(max-width:820px){.app{grid-template-columns:1fr}.side{position:static;height:auto}.nav{grid-template-columns:repeat(5,1fr)}.nav button{padding:10px 6px;text-align:center;font-size:.82rem}.main{padding:20px}.doors{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<div id="auth" class="auth">
+  <section class="card authbox">
+    <div class="logo">NBT <span>AI</span></div>
+    <h1 style="font-size:2.2rem">Willkommen bei NBT AI</h1>
+    <p class="muted">Erstelle Roblox-Games, Websites, Fotos und Videos mit KI. Melde dich an, um fortzufahren.</p>
+    <div class="tabs"><button id="tabLogin" class="active" onclick="setAuthMode('login')">Anmelden</button><button id="tabRegister" onclick="setAuthMode('register')">Registrieren</button></div>
+    <form id="authForm">
+      <label>Name<input class="input" id="authName" autocomplete="username" required minlength="2" placeholder="Dein Name"></label>
+      <label>Passwort<input class="input" id="authPassword" type="password" autocomplete="current-password" required minlength="4" placeholder="Dein Passwort"></label>
+      <p id="authHint" class="small muted">Nur Name und Passwort – keine E-Mail und keine E-Mail-Bestätigung.</p>
+      <button class="btn" style="width:100%" id="authSubmit">Anmelden</button>
+    </form>
+    <p class="small muted"><a href="#" onclick="showPrivacy(event)">Datenschutzerklärung</a></p>
+    <div id="privacyAuth" class="hidden small muted"></div>
+  </section>
+</div>
+
+<div id="app" class="app hidden">
+  <aside class="side">
+    <div class="logo">NBT <span>AI</span></div>
+    <p class="muted small" id="userInfo"></p>
+    <nav class="nav">
+      <button data-view="start" class="active" onclick="showView('start')">🏠 Start</button>
+      <button data-view="create" onclick="showView('create')">✨ Erstellen</button>
+      <button data-view="projects" onclick="showView('projects')">📁 Projekte</button>
+      <button data-view="credits" onclick="showView('credits')">🪙 Credits & Quests</button>
+      <button data-view="account" onclick="showView('account')">👤 Konto</button>
+    </nav>
+  </aside>
+  <main class="main">
+    <section id="view-start">
+      <div class="card hero"><span class="badge">KI-Plattform für Creator</span><h1>Aus deiner Idee wird Wirklichkeit.</h1><p class="muted">Beschreibe deine Idee – NBT AI hilft dir bei Roblox-Games, Websites, Fotos und Videos.</p><div class="row"><button class="btn" onclick="showView('create')">Jetzt erstellen</button><span class="badge" id="creditBadge"></span></div></div>
+      <div class="grid mt" id="toolGrid"></div>
+      <div class="grid2 mt">
+        <div class="card"><h2>🎯 Follower-Ziel: 500</h2><div class="progress"><i id="followerBar" style="width:0%"></i></div><p class="muted" id="followerText"></p><div class="row"><button class="btn secondary" onclick="changeFollowers(1)">+1 Follower</button><button class="btn secondary" onclick="changeFollowers(10)">+10</button></div></div>
+        <div class="card"><h2>🎁 Adventskalender</h2><p class="muted">24 Türchen im Dezember mit Credit-Belohnungen.</p><button class="btn secondary" onclick="showView('credits')">Zum Kalender</button></div>
+      </div>
+      <h2 class="mt">Letzte Projekte</h2><div class="grid" id="recentProjects"></div>
+    </section>
+
+    <section id="view-create" class="hidden">
+      <h1>Erstellen</h1><p class="muted">Wähle ein Werkzeug und beschreibe deine Idee so genau wie möglich.</p>
+      <div class="grid" id="createGrid"></div>
+      <div class="card mt"><h2 id="generatorTitle">Generator</h2>
+        <label>Was soll erstellt werden?<textarea class="input" id="prompt" rows="5" placeholder="Zum Beispiel: Ein Roblox-Obby, bei dem der Boden Lava ist, für 8 Spieler, mit Checkpoints und Belohnungen …"></textarea></label>
+        <button class="btn" onclick="generateProject()">Generieren</button>
+        <div id="generatorResult" class="mt"></div>
+      </div>
+    </section>
+
+    <section id="view-projects" class="hidden"><h1>Projekte</h1><div class="grid" id="projectGrid"></div></section>
+
+    <section id="view-credits" class="hidden">
+      <h1>Credits & Quests</h1>
+      <div class="grid2">
+        <div class="card"><h2>🪙 Dein Guthaben</h2><p class="price" id="creditBalance"></p><p class="muted">Foto 2 · Website 4 · Roblox-Game 5 · Video 6 Credits</p></div>
+        <div class="card"><h2>🎯 Follower-Ziel 500</h2><div class="progress"><i id="followerBar2"></i></div><p class="muted" id="followerText2"></p></div>
+      </div>
+      <h2 class="mt">Tägliche Quests</h2><div class="grid" id="questGrid"></div>
+      <h2 class="mt">🎄 Adventskalender</h2><div class="card"><div class="doors" id="doors"></div><p class="muted small">Im Dezember kannst du jeden Tag ein Türchen öffnen. Zum Testen sind die Türchen hier anklickbar.</p></div>
+      <h2 class="mt">Pakete</h2><p class="muted">Pakete sind nur Plattform-Credits für NBT AI – keine In-Game-Shops und keine Käufe in Spielen.</p><div class="grid" id="priceGrid"></div>
+    </section>
+
+    <section id="view-account" class="hidden">
+      <h1>Konto</h1><div class="card" id="accountCard"></div>
+      <div class="card mt hidden" id="adminCard"><h2>Nutzerverwaltung</h2><p class="muted small">Nur der Owner kann Accounts löschen und Rollen ändern. Admins können Accounts maximal 10 Tage sperren.</p><div style="overflow:auto"><table><thead><tr><th>Name</th><th>Rolle</th><th>Credits</th><th>Status</th><th>Aktionen</th></tr></thead><tbody id="userRows"></tbody></table></div></div>
+      <div class="card mt"><h2>Datenschutzerklärung</h2><div class="muted" id="privacyMain"></div></div>
+    </section>
+  </main>
+</div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const TOOLS=[
+ {id:'roblox',icon:'🎮',name:'Roblox-Game',cost:5,desc:'Erstelle ein Roblox-Spiel aus deiner Beschreibung.'},
+ {id:'website',icon:'🌐',name:'Website',cost:4,desc:'Erstelle eine moderne Website für deine Idee.'},
+ {id:'photo',icon:'🖼️',name:'Foto',cost:2,desc:'Erstelle ein Bild oder Thumbnail mit KI.'},
+ {id:'video',icon:'🎬',name:'Video',cost:6,desc:'Erstelle ein kurzes Video aus deiner Idee.'}
+];
+const PRICES=[
+ {name:'Starter',price:'0 €',features:['10 Start-Credits','Alle 4 Generatoren','Tägliche Quests','Adventskalender im Dezember']},
+ {name:'Creator',price:'9,99 €/Monat',features:['500 Credits pro Monat','Priorisierte Generierung','Quest-Belohnungen x2','Premium-Support']},
+ {name:'Studio',price:'29,99 €/Monat',features:['2.000 Credits pro Monat','Team-Sharing','Early Access','Unbegrenzte Projekte']}
+];
+const QUESTS=[
+ {id:'generate',name:'Generiere ein Projekt',reward:5},
+ {id:'visit',name:'Besuche NBT AI heute',reward:2},
+ {id:'door',name:'Öffne ein Adventstürchen',reward:3}
+];
+const PRIVACY=`<p><strong>Stand: Dezember 2026.</strong> NBT AI speichert in dieser Version nur lokal in deinem Browser (localStorage): Name, Passwort-Hash, Rolle, Credits, Projekte, Quests, Adventstürchen und Follower-Fortschritt. Es wird keine E-Mail-Adresse verlangt und keine Bestätigungs-E-Mail verschickt. Es gibt kein Tracking und keine Weitergabe an Dritte durch diese lokale Version.</p><p>Wenn NBT AI später mit Hosting, Datenbank oder KI-Anbietern online geht, wird diese Erklärung um Hosting, KI-Provider und Datenquellen erweitert.</p><p>Kontakt: <a href="mailto:nobert.nasenfloete@proton.me">nobert.nasenfloete@proton.me</a></p>`;
+let authMode='login', selectedTool=TOOLS[0];
+const $=id=>document.getElementById(id);
+const load=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const users=()=>load('nbtai_users',[]);
+const setUsers=u=>save('nbtai_users',u);
+const session=()=>load('nbtai_session',null);
+const currentUser=()=>users().find(u=>u.name.toLowerCase()===String(session()||'').toLowerCase());
+async function hash(text){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function toast(msg){$('toast').textContent=msg;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),3200)}
+function setAuthMode(mode){authMode=mode;$('tabLogin').classList.toggle('active',mode==='login');$('tabRegister').classList.toggle('active',mode==='register');$('authSubmit').textContent=mode==='login'?'Anmelden':'Registrieren und 10 Credits erhalten';$('authHint').textContent=mode==='register'?'Starte mit 10 kostenlosen Credits. Nur Name und Passwort – keine E-Mail.':'Nur Name und Passwort – keine E-Mail und keine E-Mail-Bestätigung.'}
+function showPrivacy(e){e.preventDefault();$('privacyAuth').innerHTML=PRIVACY;$('privacyAuth').classList.toggle('hidden')}
+$('authForm').addEventListener('submit',async e=>{
+ e.preventDefault();const name=$('authName').value.trim(),password=$('authPassword').value;let list=users();
+ if(authMode==='register'){
+   if(list.some(u=>u.name.toLowerCase()===name.toLowerCase()))return toast('Dieser Name ist schon vergeben.');
+   const user={name,passwordHash:await hash(password),role:list.length===0?'Owner':'User',credits:10,projects:[],quests:{},doors:[],bannedUntil:null,createdAt:new Date().toISOString()};
+   list.push(user);setUsers(list);save('nbtai_session',name);toast('Willkommen bei NBT AI! Du hast 10 Start-Credits.');render();
+ }else{
+   const user=list.find(u=>u.name.toLowerCase()===name.toLowerCase());
+   if(!user||user.passwordHash!==await hash(password))return toast('Name oder Passwort ist falsch.');
+   if(user.bannedUntil&&new Date(user.bannedUntil)>new Date())return toast('Dein Account ist gesperrt bis '+new Date(user.bannedUntil).toLocaleString('de-DE'));
+   save('nbtai_session',user.name);render();
+ }
+});
+function updateUser(fn){const me=currentUser();if(!me)return;const list=users();const i=list.findIndex(u=>u.name===me.name);fn(list[i]);setUsers(list);render()}
+function logout(){localStorage.removeItem('nbtai_session');render()}
+function showView(view){['start','create','projects','credits','account'].forEach(v=>$('view-'+v).classList.toggle('hidden',v!==view));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===view))}
+function selectTool(id){selectedTool=TOOLS.find(t=>t.id===id);$('generatorTitle').textContent=selectedTool.icon+' '+selectedTool.name+' erstellen · '+selectedTool.cost+' Credits';showView('create')}
+function toolCards(target){$(target).innerHTML=TOOLS.map(t=>`<article class="card tool" onclick="selectTool('${t.id}')"><div class="icon">${t.icon}</div><h2>${t.name}</h2><p class="muted">${t.desc}</p><span class="badge">${t.cost} Credits</span></article>`).join('')}
+function projectCards(list){return list.length?list.slice().reverse().map(p=>`<article class="card"><span class="badge">${p.tool}</span><h2>${escapeHtml(p.title)}</h2><p class="muted">${escapeHtml(p.prompt)}</p><p class="small muted">${new Date(p.createdAt).toLocaleString('de-DE')}</p></article>`).join(''):'<div class="card muted">Noch keine Projekte. Erstelle dein erstes Projekt!</div>'}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function generateProject(){
+ const prompt=$('prompt').value.trim();if(prompt.length<8)return toast('Beschreibe deine Idee bitte etwas genauer.');
+ const me=currentUser();if(me.credits<selectedTool.cost)return toast('Nicht genug Credits. Erledige Quests oder öffne ein Adventstürchen.');
+ updateUser(u=>{u.credits-=selectedTool.cost;u.projects.push({tool:selectedTool.name,title:prompt.slice(0,60),prompt,createdAt:new Date().toISOString()})});
+ $('generatorResult').innerHTML=`<div class="card"><h2>✅ ${selectedTool.name} erstellt</h2><p class="muted">Deine Idee wurde als Projekt gespeichert: „${escapeHtml(prompt)}“</p><p class="small muted">Hinweis: Diese GitHub-Version speichert Projekte lokal. Eine echte KI-Generierung kann später über einen KI-Anbieter angeschlossen werden.</p></div>`;
+ toast(selectedTool.cost+' Credits abgezogen.');
+}
+function claimQuest(id){const today=new Date().toISOString().slice(0,10);const q=QUESTS.find(x=>x.id===id);const me=currentUser();if(me.quests[id]===today)return toast('Quest heute schon erledigt.');updateUser(u=>{u.quests[id]=today;u.credits+=q.reward});toast('+'+q.reward+' Credits erhalten!')}
+function openDoor(day){const me=currentUser();if(me.doors.includes(day))return toast('Dieses Türchen ist schon offen.');const reward=day===24?24:2+(day%5);updateUser(u=>{u.doors.push(day);u.credits+=reward});toast('Türchen '+day+' geöffnet: +'+reward+' Credits!')}
+function followers(){return load('nbtai_followers',342)}
+function changeFollowers(n){save('nbtai_followers',Math.max(0,Math.min(500,followers()+n)));render()}
+function banUser(name){const days=Number(prompt('Wie viele Tage sperren? Maximal 10.','1'));if(!days||days<1||days>10)return toast('Bitte 1 bis 10 Tage eingeben.');const list=users();const u=list.find(x=>x.name===name);u.bannedUntil=new Date(Date.now()+days*864e5).toISOString();setUsers(list);render();toast(name+' wurde '+days+' Tag(e) gesperrt.')}
+function unbanUser(name){const list=users();list.find(x=>x.name===name).bannedUntil=null;setUsers(list);render()}
+function changeRole(name,role){const list=users();list.find(x=>x.name===name).role=role;setUsers(list);render()}
+function deleteUser(name){if(!confirm('Account '+name+' wirklich löschen?'))return;setUsers(users().filter(u=>u.name!==name));render();toast('Account gelöscht.')}
+function render(){
+ const me=currentUser();$('privacyMain').innerHTML=PRIVACY;
+ if(!me){$('auth').classList.remove('hidden');$('app').classList.add('hidden');return}
+ $('auth').classList.add('hidden');$('app').classList.remove('hidden');
+ $('userInfo').textContent=me.name+' · '+me.role;$('creditBadge').textContent='🪙 '+me.credits+' Credits';$('creditBalance').textContent=me.credits+' Credits';
+ toolCards('toolGrid');toolCards('createGrid');selectToolKeep();
+ $('recentProjects').innerHTML=projectCards(me.projects.slice(-3));$('projectGrid').innerHTML=projectCards(me.projects);
+ const f=followers(),pct=Math.round(f/500*100);
+ $('followerBar').style.width=pct+'%';$('followerBar2').style.width=pct+'%';
+ $('followerText').textContent=f+' von 500 Followern ('+pct+'%)';$('followerText2').textContent=f+' von 500 Followern ('+pct+'%)';
+ const today=new Date().toISOString().slice(0,10);
+ $('questGrid').innerHTML=QUESTS.map(q=>`<div class="card"><h2>${q.name}</h2><p class="muted">Belohnung: ${q.reward} Credits</p><button class="btn" ${me.quests[q.id]===today?'disabled':''} onclick="claimQuest('${q.id}')">${me.quests[q.id]===today?'Erledigt':'Belohnung holen'}</button></div>`).join('');
+ $('doors').innerHTML=Array.from({length:24},(_,i)=>i+1).map(d=>`<button class="door ${me.doors.includes(d)?'open':''}" onclick="openDoor(${d})">${me.doors.includes(d)?'🎁':d}</button>`).join('');
+ $('priceGrid').innerHTML=PRICES.map(p=>`<div class="card"><h2>${p.name}</h2><p class="price">${p.price}</p><ul class="muted">${p.features.map(f=>'<li>'+f+'</li>').join('')}</ul></div>`).join('');
+ $('accountCard').innerHTML=`<p><strong>Name:</strong> ${escapeHtml(me.name)}</p><p><strong>Rolle:</strong> ${me.role}</p><p><strong>Credits:</strong> ${me.credits}</p><p><strong>Projekte:</strong> ${me.projects.length}</p><button class="btn secondary" onclick="logout()">Abmelden</button>`;
+ const canAdmin=me.role==='Owner'||me.role==='Admin';$('adminCard').classList.toggle('hidden',!canAdmin);
+ if(canAdmin)$('userRows').innerHTML=users().map(u=>`<tr><td>${escapeHtml(u.name)}</td><td>${me.role==='Owner'?`<select onchange="changeRole('${escapeHtml(u.name)}',this.value)">${['Owner','Admin','User'].map(r=>`<option ${u.role===r?'selected':''}>${r}</option>`).join('')}</select>`:u.role}</td><td>${u.credits}</td><td>${u.bannedUntil&&new Date(u.bannedUntil)>new Date()?'Gesperrt bis '+new Date(u.bannedUntil).toLocaleDateString('de-DE'):'Aktiv'}</td><td><div class="row">${u.name!==me.name?`<button class="btn secondary" onclick="banUser('${escapeHtml(u.name)}')">Sperren</button><button class="btn secondary" onclick="unbanUser('${escapeHtml(u.name)}')">Entsperren</button>`:''}${me.role==='Owner'&&u.name!==me.name?`<button class="btn danger" onclick="deleteUser('${escapeHtml(u.name)}')">Löschen</button>`:''}</div></td></tr>`).join('');
+}
+function selectToolKeep(){$('generatorTitle').textContent=selectedTool.icon+' '+selectedTool.name+' erstellen · '+selectedTool.cost+' Credits'}
+render();
+</script>
+</body>
+</html>

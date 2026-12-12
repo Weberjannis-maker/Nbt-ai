@@ -6,7 +6,9 @@ Diese Version wurde direkt als Code geschrieben und liegt auf GitHub, damit sie 
 
 ## Starten
 
-Einfach `index.html` im Browser öffnen. Es ist keine Installation nötig.
+Mit Backend (empfohlen): `node server.js` starten und `http://localhost:3000` öffnen.
+
+Ohne Backend geht auch einfach `index.html` im Browser öffnen (Demo-Modus, Daten nur lokal).
 
 Alternativ mit einem kleinen lokalen Server:
 
@@ -51,32 +53,66 @@ Dann im Browser `http://localhost:8000` öffnen.
 
 Jeder NBT-AI-Nutzer kann sein Konto im Bereich **Konto → Mit Muse verbinden** mit Muse verbinden:
 
-1. Auf **„Verbindungscode erstellen“** klicken – es entsteht ein persönlicher Code wie `NBT-XXXX-XXXX` (wird pro Nutzer im `localStorage` gespeichert).
+1. Auf **„Verbindungscode erstellen“** klicken – es entsteht ein persönlicher Code wie `NBT-XXXX-XXXX` (wird auf dem Server nur als Hash gespeichert).
 2. Muse-Chat öffnen und sagen: **„Connecte dich mit NBT AI, mein Code ist NBT-XXXX-XXXX“**
 3. Danach sagen, was erstellt werden soll, zum Beispiel: **„Erstelle mir ein Roblox-Spiel: Der Boden ist Lava“**
 4. Muse erstellt/lädt das Projekt in das NBT-AI-Konto hoch. **Credits kosten wie immer:** Roblox-Game 5, Website 4, Foto 2, Video 6 Credits. Das Projekt erscheint danach unter **Projekte**.
 
 Der Code kann jederzeit kopiert, neu erstellt oder über **„Verbindung trennen“** widerrufen werden; ein alter Code wird dann ungültig. Ohne Code kann Muse nichts in ein Konto hochladen.
 
-> Ehrlicher Hinweis zum aktuellen Stand: Diese GitHub-Version speichert Accounts und Codes lokal im Browser (`localStorage`) und hat noch kein Server-Backend/API. Die Verbindungs-Oberfläche mit Code, Status und Anleitung ist eingebaut; damit Muse von einem anderen Gerät/Chat aus wirklich in ein fremdes Konto schreiben und Credits abbuchen kann, muss später ein Backend mit API angeschlossen werden, das den Code prüft, Credits abbucht und Projekte speichert.
+## Backend (echt, mit Muse-Verbindung)
 
-## Daten
+`server.js` ist ein Node.js-Backend ohne Zusatz-Pakete. Starten:
 
-Diese Version speichert Accounts, Projekte, Credits, Quests und Adventstürchen lokal im Browser (`localStorage`). Dadurch funktioniert sie ohne Server und ohne Datenbank.
+```bash
+node server.js
+```
 
-Wichtig: Weil die Daten lokal im Browser liegen, sind sie nicht automatisch auf allen Geräten gleich und nicht für viele echte Nutzer im Internet geeignet. Für einen echten öffentlichen Start kann später eine Datenbank und ein KI-Anbieter angeschlossen werden.
+Dann `http://localhost:3000` öffnen. Die Website nutzt automatisch die API; ohne Server fällt sie in den lokalen Demo-Modus zurück.
+
+### API
+
+- `POST /api/register` – `{name, password}` → 10 Start-Credits, erster Nutzer wird Owner
+- `POST /api/login` – `{name, password}` → Token
+- `GET /api/me` – eigenes Konto (Bearer-Token)
+- `POST /api/muse/connect-code` – persönlichen Muse-Code erstellen/widerrufen (angemeldet)
+- `POST /api/muse/create` – `{code, type, title, prompt}` mit `type`: `roblox` (5), `website` (4), `foto` (2), `video` (6) Credits. Prüft den Code, zieht Credits ab und legt das Projekt ins Konto.
+- `GET /api/projects` / `POST /api/projects` – eigene Projekte
+- `GET /api/users`, `POST /api/users/:id/ban`, `POST /api/users/:id/role`, `DELETE /api/users/:id` – Owner/Admin (Admin max. 10 Tage Sperre, nur Owner löscht/ändert Rollen)
+- `GET /api/health`
+
+Passwörter werden mit scrypt gehasht, Muse-Codes nur als Hash gespeichert.
+
+### Muse-Beispiel
+
+Nutzer sagt im Muse-Chat: „Connecte dich mit NBT AI, mein Code ist NBT-XXXX-XXXX. Erstelle mir ein Roblox-Spiel: Der Boden ist Lava.“
+
+Muse ruft dann auf:
+
+```bash
+curl -X POST https://DEINE-NBT-AI-ADRESSE/api/muse/create \
+  -H "Content-Type: application/json" \
+  -d '{"code":"NBT-XXXX-XXXX","type":"roblox","title":"Der Boden ist Lava","prompt":"Roblox-Spiel, Boden ist Lava, 8 Spieler, Checkpoints"}'
+```
+
+Antwort enthält Projekt und Rest-Credits. Bei zu wenig Credits kommt ein Fehler und es wird nichts abgezogen.
+
+### Online stellen (kostenlos)
+
+1. Auf render.com anmelden (mit GitHub).
+2. **New → Web Service** → dieses Repository auswählen.
+3. Start Command: `node server.js` – keine Build-Commands nötig.
+4. Deploy klicken. Danach ist NBT AI unter der Render-Adresse erreichbar und Muse kann über die API in Konten schreiben.
+
+Hinweis: Daten liegen aktuell in `data.json` (Starter-Lösung, nicht in Git). Für viele echte Nutzer später auf Supabase/Postgres umstellen, weil kostenlose Hoster Dateien beim Neustart zurücksetzen können.
 
 ## Ändern mit Muse
 
-Sag Muse im Chat einfach, was geändert werden soll, zum Beispiel:
-
-- „Ändere das Design von NBT AI auf GitHub.“
-- „Füge bei NBT AI einen neuen Bereich hinzu.“
-- „Ändere die Credit-Kosten bei NBT AI.“
-
-Muse ändert dann den Code in diesem Repository.
+Sag Muse im Chat einfach, was geändert werden soll. Muse ändert dann den Code in diesem Repository.
 
 ## Dateien
 
-- `index.html` – die komplette NBT-AI-App (Design, Logik und deutsche Oberfläche in einer Datei)
+- `index.html` – NBT-AI-App (nutzt API, sonst Demo-Modus)
+- `server.js` – Backend/API inkl. Muse-Verbindung und Credit-Abzug
+- `package.json` – Start: `npm start`
 - `README.md` – diese Erklärung

@@ -97,14 +97,35 @@ curl -X POST https://DEINE-NBT-AI-ADRESSE/api/muse/create \
 
 Antwort enthält Projekt und Rest-Credits. Bei zu wenig Credits kommt ein Fehler und es wird nichts abgezogen.
 
+### Datenbank: Supabase (dauerhaft)
+
+GitHub speichert nur den Code, keine Nutzerdaten. Konten, Credits und Projekte
+liegen in **Supabase**, damit sie auch nach einem Neustart des Hosters bleiben.
+Ohne Supabase-Variablen nutzt das Backend lokal `data.json` (nur zum Testen).
+
+Einrichten:
+
+1. In deinem Supabase-Projekt links **SQL Editor** öffnen.
+2. Den kompletten Inhalt von `supabase.sql` aus diesem Repository einfügen und **Run** klicken.
+   Das erstellt die Tabellen `nbt_users` und `nbt_projects` mit Row Level Security
+   und ohne öffentliche Policies – nur das Backend mit Service-Key kommt an die Daten.
+3. In Supabase unter **Settings → API** die **Project URL** und den **`service_role`-Key** kopieren.
+4. In Render (siehe unten) diese Environment-Variablen setzen:
+   - `SUPABASE_URL` = Project URL aus Supabase
+   - `SUPABASE_SERVICE_KEY` = `service_role`-Key aus Supabase
+   - `SESSION_SECRET` = ein langer Zufallstext (für Login-Tokens)
+5. Deployen. `GET /api/health` zeigt dann `"storage":"supabase"`.
+
+> ⚠️ Den `service_role`-Key **niemals in den Chat, in GitHub oder in die Website schreiben.**
+> Er gehört nur in die Environment-Variablen in Render.
+
 ### Online stellen (kostenlos)
 
 1. Auf render.com anmelden (mit GitHub).
 2. **New → Web Service** → dieses Repository auswählen.
 3. Start Command: `node server.js` – keine Build-Commands nötig.
-4. Deploy klicken. Danach ist NBT AI unter der Render-Adresse erreichbar und Muse kann über die API in Konten schreiben.
-
-Hinweis: Daten liegen aktuell in `data.json` (Starter-Lösung, nicht in Git). Für viele echte Nutzer später auf Supabase/Postgres umstellen, weil kostenlose Hoster Dateien beim Neustart zurücksetzen können.
+4. Unter **Environment** die drei Variablen von oben setzen (`SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `SESSION_SECRET`).
+5. Deploy klicken. Danach ist NBT AI unter der Render-Adresse erreichbar und Muse kann über die API in Konten schreiben.
 
 ## Ändern mit Muse
 
@@ -113,6 +134,7 @@ Sag Muse im Chat einfach, was geändert werden soll. Muse ändert dann den Code 
 ## Dateien
 
 - `index.html` – NBT-AI-App (nutzt API, sonst Demo-Modus)
-- `server.js` – Backend/API inkl. Muse-Verbindung und Credit-Abzug
+- `server.js` – Backend/API inkl. Muse-Verbindung und Credit-Abzug (Supabase oder `data.json`)
+- `supabase.sql` – Tabellen für Supabase (im SQL Editor ausführen)
 - `package.json` – Start: `npm start`
 - `README.md` – diese Erklärung
